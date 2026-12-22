@@ -27,6 +27,12 @@ Also report `method` and `disclaimer` from `excel_hedge_compare`, and
 "better for the client" - for `SELLS_BASE`, a strike below the forward strip is worse
 than locking the strip.
 
+## Ticket checks
+
+Keep the requested pair, side, fixing amounts, budget and target unchanged. Never invert a pair or infer the opposite premium. Withhold the affected result on a failed call, ambiguous units, inconsistent response or validation warning. A stored curve date does not backdate a live strike.
+
+Book balances are foreign amounts. For `excel_hedge_from_book`, require the caller to confirm `monthly_base_notional` and verify that the schema supports it. Describe this as a fixed-size scenario. Use simulated outcomes only for consecutive monthly fixings without step-up.
+
 ## client_side (do not set is_bought by hand)
 
 - `SELLS_BASE` - client sells the base (e.g. sells USD in USD/MXN). Meet-budget = average
@@ -38,19 +44,9 @@ than locking the strip.
 service's accrual knockout in **foreign-currency cash** (the same family of units the simulation
 uses: notional x |spot - strike|), **not** rate points or pips.
 
-### Worked EUR/USD example (do not send "500 points")
-
-Client sells EUR / buys USD, **USD 1,000,000** per month x **12** months, wants ~2 cents
-of strike enhancement vs the forward strip. Sales language "500 points" means **500 pips
-of FX rate**, which is **not** a `target_limit`.
-
-- Wrong: `target_limit=500` (or `0.05`, or `0.005`) — the bucket is tiny vs
-  `monthly_notional`, so knockout cannot bind; premiums look almost unchanged
-  across nonsense targets.
-- Right order of magnitude: foreign accrual cash on the order of **hundreds of thousands
-  to millions of USD** for this notional (e.g. a few million USD), analogous to the
-  USD/MXN sales examples that use `target_limit=3000000` with `monthly_notional=500000`
-  or `1000000`. Confirm the exact cash bucket with the desk; do not guess from pips.
+For example, a seller of EUR 1,000,000 per month in EUR/USD has a base amount of
+1,000,000. Ask the desk for the target in USD cash. Never turn a pip target into an
+assumed cash bucket.
 
 `excel_tarf_program` / `excel_hedge_compare` reject targets that are far below
 `monthly_notional` or far above `monthly_notional x months` (knockout cannot bind). Prefer

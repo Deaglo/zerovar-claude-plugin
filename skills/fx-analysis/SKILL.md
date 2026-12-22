@@ -15,7 +15,9 @@ For "my book", follow `references/book.md` in this package. Page `my_cash_flows`
 
 Omit `on` on `market_forward` and `market_forward_strip` for the live market, the same quote the platform shows. Print the returned spot. Do not back a spot out of forward points, and do not pass `on` to fetch an older stored curve and call it current. Pass `on` only for a historical stored curve. An explicit `on` is not walked past. If two calls return different `as_of` values, show both and do not present them as one market. `analytics_carry` is the week cross-check for a historical pair of rates, not a substitute for the live strip.
 
-If asked where a price comes from, say a licensed pricing provider. Do not invent a firm's name. Say live option and TARF pricing, including in any subtitle or button you draft.
+Use each tool’s public `source` and `audit[]` origins. A service label identifies the service. Preserve caller inputs, market credits, calculation methods and indicative status separately. If the source is missing, say "Source unavailable". Never infer a vendor or disclose internal provider metadata. Keep pricing times separate from retrieval times and curve dates.
+
+For a live market overview, if the `market_forward_strip` ticket supports `include_context`, set it to true to get `context.range_2y` and `context.volatility` in the same response. Keep each timestamp. Otherwise use `market_spot_range` and `market_volatility` separately.
 
 Follow the file in this package that matches the task. Do not read workflow guides from the server.
 
